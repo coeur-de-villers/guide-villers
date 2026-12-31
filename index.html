@@ -1074,6 +1074,60 @@
         });
       }
 
+      /* Scrolling to a section from the menu: the photos above it load
+         lazily and have no reserved height, so while the smooth scroll
+         runs, each photo that finishes loading pushes the target section
+         further down and the scroll stops short (e.g. still on the last
+         Arrival step instead of at the top of the requested section).
+         Keep re-aligning until the layout settles, and re-align whenever
+         a photo above the section finishes loading. A manual scroll by
+         the reader cancels the automatic re-alignment. */
+      var navScroll = null;
+
+      function stopNavScroll() {
+        if (!navScroll) return;
+        navScroll.timers.forEach(function (t) { clearTimeout(t); });
+        navScroll = null;
+      }
+
+      function scrollToCard(card) {
+        stopNavScroll();
+        var state = { card: card, timers: [], started: Date.now() };
+        navScroll = state;
+
+        function later(fn, ms) { state.timers.push(setTimeout(fn, ms)); }
+        function align() {
+          if (navScroll !== state) return;
+          card.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        function check() {
+          if (navScroll !== state) return;
+          /* 76 = the sections' scroll-margin-top in the CSS */
+          if (Math.abs(card.getBoundingClientRect().top - 76) > 6) align();
+        }
+
+        align();
+        [300, 700, 1200, 2000].forEach(function (ms) { later(check, ms); });
+
+        var imgs = mainEl.querySelectorAll("img");
+        for (var i = 0; i < imgs.length; i++) {
+          (function (img) {
+            if (img.complete) return;
+            /* Only photos located before the section can push it down. */
+            if (!(img.compareDocumentPosition(card) & 4)) return;
+            img.addEventListener("load", function () {
+              if (navScroll !== state) return;
+              if (Date.now() - state.started > 6000) return;
+              later(check, 60);
+            });
+          })(imgs[i]);
+        }
+        later(function () { if (navScroll === state) navScroll = null; }, 6500);
+      }
+
+      window.addEventListener("wheel", stopNavScroll, { passive: true });
+      window.addEventListener("touchmove", stopNavScroll, { passive: true });
+
       function openSection(id, scroll) {
         var card = document.getElementById("sec-" + id);
         if (!card) return;
@@ -1081,7 +1135,7 @@
           card.classList.add("open");
           card.querySelector(".sec-head").setAttribute("aria-expanded", "true");
         }
-        if (scroll) card.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (scroll) scrollToCard(card);
       }
 
       function setLang(l) {
