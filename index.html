@@ -346,6 +346,46 @@
       }
       .copy-msg{font-size:14.5px;color:var(--gold);font-weight:600;min-height:20px;margin:0}
 
+      /* ---------- At a glance (top panel) ---------- */
+      .glance{
+        margin-top:16px;border-radius:var(--radius);overflow:hidden;
+        background:var(--navy);border:1px solid var(--navy-deep);
+        box-shadow:var(--shadow);color:#fff;scroll-margin-top:140px;
+      }
+      .glance-head{padding:18px 18px 2px}
+      .glance-head .rule{width:52px;height:3px;background:var(--gold);border-radius:2px;margin:0 0 10px}
+      .glance-head h2{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:21px;font-weight:600;line-height:1.25}
+      .glance-body{padding:6px 18px 16px}
+      .g-row{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.15)}
+      .g-row:last-child{border-bottom:0;padding-bottom:2px}
+      .g-row .ic{
+        flex:none;display:flex;align-items:center;justify-content:center;
+        width:38px;height:38px;border-radius:11px;background:rgba(193,154,61,.2);color:var(--gold);
+      }
+      .g-row .ic svg{width:21px;height:21px}
+      .g-txt{flex:1;min-width:0}
+      .g-k{display:block;font-size:12.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--gold)}
+      .g-v{display:block;margin-top:2px;font-size:16.5px;font-weight:600;color:#fff;line-height:1.4}
+      .g-v.regular{font-weight:400;color:rgba(255,255,255,.88)}
+      .g-passrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+      .g-passrow .g-v{margin-top:0}
+      .glance .copy-btn{background:var(--gold);border-color:var(--gold);color:#16263c;min-height:40px;padding:8px 16px}
+      .glance .copy-msg{color:#fff;min-height:0}
+      .glance .copy-msg:not(:empty){margin-top:8px}
+      .g-call{
+        display:inline-flex;align-items:center;gap:9px;margin-top:6px;
+        min-height:46px;padding:10px 18px;border-radius:999px;
+        background:var(--gold);color:#16263c;text-decoration:none;
+        font-size:16.5px;font-weight:700;line-height:1.2;
+      }
+      .g-call svg{width:19px;height:19px;flex:none}
+      .g-call:active{transform:scale(.98)}
+      .g-call:focus-visible{outline:2px solid #fff;outline-offset:2px}
+      html[data-ts="1"] .glance-head h2{font-size:23.5px}
+      html[data-ts="1"] .g-v,html[data-ts="1"] .g-call{font-size:18.5px}
+      html[data-ts="2"] .glance-head h2{font-size:26.5px}
+      html[data-ts="2"] .g-v,html[data-ts="2"] .g-call{font-size:20.5px}
+
       footer{margin-top:34px;text-align:center;color:var(--ink-soft)}
       footer .rule{width:52px;height:3px;background:var(--gold);border-radius:2px;margin:0 auto 14px}
       footer .bye{font-family:Georgia,"Times New Roman",serif;font-size:21px;color:var(--navy);margin:0 0 6px}
@@ -426,6 +466,8 @@
         <div class="search-results" id="searchResults" hidden></div>
       </div>
 
+      <div id="glance"></div>
+
       <nav class="menu" id="menu" aria-label="Sommaire"></nav>
 
       <main id="sections"></main>
@@ -479,6 +521,9 @@
         microwave: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><rect x="5" y="8" width="10" height="8" rx="1"/><path d="M18.5 8.5h.01M18.5 12h.01"/><path d="M17 16h3"/></svg>',
         toaster: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="17" height="10" rx="3"/><path d="M8 9V6M16 9V6M8 6h8"/><path d="M20 13h2"/><circle cx="7.5" cy="14.5" r=".6" fill="currentColor"/></svg>',
         wifi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>',
+        phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+        clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
+        car: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.5 3A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>',
         chev: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'
       };
 
@@ -1595,6 +1640,109 @@
         });
       }
 
+      /* ---------- At a glance panel (top of the guide) ----------
+         The essentials, always visible above the menu tiles: arrival
+         and departure times, the Wi-Fi with its password copyable in
+         one tap, the host's number as a call button, and the parking.
+         Same facts as the paper sheet in the house binder. */
+      var GLANCE = {
+        title: { fr: "L'essentiel en un coup d'œil", en: "The essentials at a glance", nl: "Het belangrijkste in één oogopslag" },
+        arrival: {
+          label: { fr: "Arrivée", en: "Check-in", nl: "Aankomst" },
+          value: { fr: "à partir de 16 h, en autonomie (boîte à clés)", en: "From 4 pm, self check-in (key box)", nl: "Vanaf 16.00 uur, zelfstandig inchecken (sleutelkluisje)" }
+        },
+        departure: {
+          label: { fr: "Départ", en: "Check-out", nl: "Vertrek" },
+          value: { fr: "avant 11 h", en: "By 11 am", nl: "Vóór 11.00 uur" }
+        },
+        contact: {
+          label: { fr: "Contact", en: "Contact", nl: "Contact" },
+          name: "Kalidou", phoneDisplay: "06 69 53 50 83", phoneHref: "tel:+33669535083"
+        },
+        parking: {
+          label: { fr: "Parking", en: "Parking", nl: "Parkeren" },
+          value: { fr: "Places le long de la rue Jules Uhry ; parking derrière l'église, 12 rue Jules Uhry",
+                   en: "Spaces along Rue Jules Uhry; car park behind the church, 12 Rue Jules Uhry",
+                   nl: "Plaatsen langs de Rue Jules Uhry; parking achter de kerk, 12 Rue Jules Uhry" }
+        }
+      };
+
+      function glanceRow(icon, label, valueHtml, regular) {
+        var row = el("div", "g-row");
+        row.innerHTML = '<span class="ic">' + ICONS[icon] + '</span><div class="g-txt"><span class="g-k">' + label + '</span><span class="g-v' + (regular ? " regular" : "") + '">' + valueHtml + "</span></div>";
+        return row;
+      }
+
+      function buildGlance() {
+        var host = document.getElementById("glance");
+        if (!host) return;
+        host.innerHTML = "";
+        var wifiSec = null;
+        SECTIONS.forEach(function (s) { if (s.id === "wifi") wifiSec = s; });
+
+        var card = el("section", "glance");
+        card.setAttribute("aria-label", GLANCE.title[lang]);
+        var head = el("div", "glance-head");
+        head.innerHTML = '<div class="rule"></div><h2>' + GLANCE.title[lang] + "</h2>";
+        card.appendChild(head);
+        var body = el("div", "glance-body");
+
+        body.appendChild(glanceRow("key", GLANCE.arrival.label[lang], GLANCE.arrival.value[lang], false));
+        body.appendChild(glanceRow("clock", GLANCE.departure.label[lang], GLANCE.departure.value[lang], false));
+
+        if (wifiSec) {
+          var wrow = el("div", "g-row");
+          var wtxt = el("div", "g-txt");
+          wtxt.innerHTML = '<span class="g-k">Wi-Fi</span>' +
+            '<span class="g-v regular">' + wifiSec.labels[lang].net + " : " + wifiSec.network + "</span>";
+          var prow = el("div", "g-passrow");
+          prow.appendChild(el("span", "g-v", wifiSec.labels[lang].pass + " : " + wifiSec.password));
+          var cbtn = el("button", "copy-btn", UI[lang].copy);
+          cbtn.type = "button";
+          var cmsg = el("p", "copy-msg");
+          cmsg.setAttribute("role", "status");
+          cbtn.addEventListener("click", function () {
+            function done(ok) { cmsg.textContent = ok ? UI[lang].copied : UI[lang].copyFail; }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(wifiSec.password).then(function () { done(true); }, function () { gfallback(); });
+            } else { gfallback(); }
+            function gfallback() {
+              var ta = document.createElement("textarea");
+              ta.value = wifiSec.password;
+              ta.style.position = "fixed"; ta.style.opacity = "0";
+              document.body.appendChild(ta);
+              ta.select();
+              var ok = false;
+              try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+              document.body.removeChild(ta);
+              done(ok);
+            }
+          });
+          prow.appendChild(cbtn);
+          wtxt.appendChild(prow);
+          wtxt.appendChild(cmsg);
+          wrow.innerHTML = '<span class="ic">' + ICONS.wifi + "</span>";
+          wrow.appendChild(wtxt);
+          body.appendChild(wrow);
+        }
+
+        var crow = el("div", "g-row");
+        var ctxt = el("div", "g-txt");
+        ctxt.innerHTML = '<span class="g-k">' + GLANCE.contact.label[lang] + "</span>";
+        var call = el("a", "g-call");
+        call.href = GLANCE.contact.phoneHref;
+        call.innerHTML = ICONS.phone + "<span>" + GLANCE.contact.name + " · " + GLANCE.contact.phoneDisplay + "</span>";
+        ctxt.appendChild(call);
+        crow.innerHTML = '<span class="ic">' + ICONS.phone + "</span>";
+        crow.appendChild(ctxt);
+        body.appendChild(crow);
+
+        body.appendChild(glanceRow("car", GLANCE.parking.label[lang], GLANCE.parking.value[lang], true));
+
+        card.appendChild(body);
+        host.appendChild(card);
+      }
+
       /* Scrolling to a section from the menu: the photos above it load
          lazily and have no reserved height, so while the smooth scroll
          runs, each photo that finishes loading pushes the target section
@@ -1670,6 +1818,7 @@
         var openSubs = {};
         var subEls = mainEl.querySelectorAll(".sub-acc.open");
         for (var si = 0; si < subEls.length; si++) openSubs[subEls[si].id] = true;
+        buildGlance();
         buildMenu();
         buildSections();
         SECTIONS.forEach(function (s) {
@@ -1882,6 +2031,8 @@
         searchResults.innerHTML = "";
         menuEl.style.display = "";
         mainEl.style.display = "";
+        var gl = document.getElementById("glance");
+        if (gl) gl.style.display = "";
       }
 
       function runSearch() {
@@ -1895,6 +2046,8 @@
         });
         menuEl.style.display = "none";
         mainEl.style.display = "none";
+        var gl2 = document.getElementById("glance");
+        if (gl2) gl2.style.display = "none";
         searchResults.hidden = false;
         searchResults.innerHTML = "";
         if (!hits.length) {
