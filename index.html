@@ -75,7 +75,7 @@
       }
       .langs button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
       .langs button[aria-pressed="true"] .fl{color:var(--gold)}
-      .langs button:focus-visible,.tile:focus-visible,.sec-head:focus-visible,.copy-btn:focus-visible,.txtsize button:focus-visible,.lb-bar button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+      .langs button:focus-visible,.tile:focus-visible,.copy-btn:focus-visible,.txtsize button:focus-visible,.lb-bar button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
       /* Text size control: one framed group, kept apart from the languages */
       .langbar .tools{display:flex;align-items:center;gap:14px;flex:none}
@@ -98,7 +98,6 @@
       html[data-ts="1"] body{font-size:19px}
       html[data-ts="1"] .intro{font-size:18.5px}
       html[data-ts="1"] .tile{font-size:17.5px}
-      html[data-ts="1"] .sec-head h2{font-size:21.5px}
       html[data-ts="1"] .step h3{font-size:19px}
       html[data-ts="1"] .step p{font-size:18px}
       html[data-ts="1"] .wifi-row .v{font-size:21.5px}
@@ -108,7 +107,6 @@
       html[data-ts="2"] body{font-size:21.5px}
       html[data-ts="2"] .intro{font-size:21px}
       html[data-ts="2"] .tile{font-size:20px}
-      html[data-ts="2"] .sec-head h2{font-size:24px}
       html[data-ts="2"] .step h3{font-size:21.5px}
       html[data-ts="2"] .step p{font-size:20.5px}
       html[data-ts="2"] .wifi-row .v{font-size:24px}
@@ -195,6 +193,8 @@
       }
       .tile svg{width:23px;height:23px}
       .tile:active{transform:scale(.985)}
+      .tile[aria-expanded="true"]{border-color:var(--gold);background:var(--gold-soft)}
+      .tile[aria-expanded="true"] .ic{background:var(--gold);color:#fff}
       @media (prefers-reduced-motion: no-preference){.tile{transition:transform .12s ease}}
 
       /* ---------- Sections ---------- */
@@ -202,22 +202,12 @@
         background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
         box-shadow:var(--shadow);margin-top:16px;overflow:hidden;scroll-margin-top:140px;
       }
-      .sec-head{
-        display:flex;align-items:center;gap:14px;width:100%;
-        padding:18px 18px;background:none;border:0;cursor:pointer;text-align:left;color:var(--ink);
-      }
-      .sec-head .ic{
-        flex:none;display:flex;align-items:center;justify-content:center;
-        width:44px;height:44px;border-radius:12px;background:var(--navy);color:#fff;
-      }
-      .sec-head .ic svg{width:23px;height:23px}
-      .sec-head h2{margin:0;font-size:19px;font-weight:700;color:var(--navy);line-height:1.25;flex:1}
-      @media (prefers-color-scheme: dark){.sec-head h2{color:var(--ink)}}
-      .sec-head .chev{flex:none;color:var(--gold);transition:transform .2s ease}
-      section.card.open .sec-head .chev{transform:rotate(180deg)}
-      @media (prefers-reduced-motion: reduce){.sec-head .chev{transition:none}}
-      .sec-body{display:none;padding:2px 18px 20px}
-      section.card.open .sec-body{display:block}
+      /* The bottom section headings are gone: the menu tiles above are
+         the only titles. A section card shows only while its tile is
+         open, and its body is the content alone, with no repeated name. */
+      #sections section.card{display:none}
+      #sections section.card.open{display:block}
+      .sec-body{display:block;padding:18px 18px 20px}
       .sec-body figure{margin:4px 0 14px;text-align:center}
       .sec-body figure img{max-width:100%;border-radius:12px;border:1px solid var(--line)}
       .sec-body figure.wide img{width:100%}
@@ -1525,14 +1515,23 @@
         return acc;
       }
 
+      function syncTiles() {
+        var tiles = menuEl.querySelectorAll(".tile");
+        for (var ti = 0; ti < tiles.length; ti++) {
+          var c = document.getElementById("sec-" + tiles[ti].getAttribute("data-target"));
+          tiles[ti].setAttribute("aria-expanded", c && c.classList.contains("open") ? "true" : "false");
+        }
+      }
+
       function buildMenu() {
         menuEl.innerHTML = "";
         SECTIONS.forEach(function (s) {
           var b = el("button", "tile");
           b.type = "button";
           b.setAttribute("data-target", s.id);
+          b.setAttribute("aria-expanded", "false");
           b.innerHTML = '<span class="ic">' + ICONS[s.icon] + "</span><span>" + s.title[lang] + "</span>";
-          b.addEventListener("click", function () { openSection(s.id, true); });
+          b.addEventListener("click", function () { toggleSection(s.id); });
           menuEl.appendChild(b);
         });
       }
@@ -1542,16 +1541,7 @@
         SECTIONS.forEach(function (s, idx) {
           var card = el("section", "card" + (idx === 0 ? " open" : ""));
           card.id = "sec-" + s.id;
-
-          var head = el("button", "sec-head");
-          head.type = "button";
-          head.setAttribute("aria-expanded", idx === 0 ? "true" : "false");
-          head.innerHTML = '<span class="ic">' + ICONS[s.icon] + "</span><h2>" + s.title[lang] + '</h2><span class="chev">' + ICONS.chev + "</span>";
-          head.addEventListener("click", function () {
-            var open = card.classList.toggle("open");
-            head.setAttribute("aria-expanded", open ? "true" : "false");
-          });
-          card.appendChild(head);
+          card.setAttribute("aria-label", s.title[lang]);
 
           var body = el("div", "sec-body");
 
@@ -1638,6 +1628,7 @@
           card.appendChild(body);
           mainEl.appendChild(card);
         });
+        syncTiles();
       }
 
       /* ---------- At a glance panel (top of the guide) ----------
@@ -1800,11 +1791,26 @@
       function openSection(id, scroll) {
         var card = document.getElementById("sec-" + id);
         if (!card) return;
-        if (!card.classList.contains("open")) {
-          card.classList.add("open");
-          card.querySelector(".sec-head").setAttribute("aria-expanded", "true");
-        }
+        /* One section at a time: the tiles are the only headings, so
+           opening one closes the others instead of stacking them. */
+        SECTIONS.forEach(function (s) {
+          var c = document.getElementById("sec-" + s.id);
+          if (c && c !== card) c.classList.remove("open");
+        });
+        card.classList.add("open");
+        syncTiles();
         if (scroll) scrollToCard(card);
+      }
+
+      function toggleSection(id) {
+        var card = document.getElementById("sec-" + id);
+        if (!card) return;
+        if (card.classList.contains("open")) {
+          card.classList.remove("open");
+          syncTiles();
+        } else {
+          openSection(id, true);
+        }
       }
 
       function setLang(l) {
